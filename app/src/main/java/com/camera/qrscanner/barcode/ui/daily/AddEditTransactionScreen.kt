@@ -55,7 +55,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditTransactionScreen(
     onDone: () -> Unit,
@@ -643,29 +643,29 @@ fun AddEditTransactionScreen(
             val noteScope = rememberCoroutineScope()
             var scrollOffsetBeforeNoteFocus by remember { mutableStateOf<Int?>(null) }
 
-            // Chờ IME thật sự mở xong (isImeVisible) rồi mới đọc toạ độ + cuộn — tránh tính target bằng
-            // toạ độ CHƯA ổn định (trước khi bàn phím mở, layout còn co giãn do imePadding()), việc từng
-            // gây overshoot đẩy Ghi chú ra khỏi khung hình khi nó đã gần sát đỉnh sẵn.
-            val imeVisible = WindowInsets.isImeVisible
-            LaunchedEffect(noteFocused, imeVisible) {
-                if (noteFocused && imeVisible) {
-                    val viewportTop = formColumnCoordinates?.positionInWindow()?.y
-                    val noteTop = noteColumnCoordinates?.positionInWindow()?.y
-                    if (viewportTop != null && noteTop != null) {
-                        val target = (scrollState.value + (noteTop - viewportTop))
-                            .roundToInt()
-                            .coerceIn(0, scrollState.maxValue)
-                        scrollState.animateScrollTo(target)
-                    }
-                }
-            }
+            // Target cuộn-lên-đỉnh được tính CHỈ 1 LẦN (không tính lại mỗi lần focus) — key theo
+            // uiState.type vì Chuyển khoản có thêm dòng "Đến tài khoản" phía trên Ghi chú, đổi vị trí
+            // của nó, nên cache phải tự huỷ + tính lại khi type đổi (xem onGloballyPositioned dưới).
+            var ghiChuScrollTarget by remember(uiState.type) { mutableStateOf<Int?>(null) }
 
             FormRowItem(label = "Ghi chú") {
 
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .onGloballyPositioned { noteColumnCoordinates = it }
+                        .onGloballyPositioned { coordinates ->
+                            noteColumnCoordinates = coordinates
+                            // Chỉ tính khi: đã có đủ toạ độ, cache đang null (chưa tính hoặc vừa bị huỷ do
+                            // đổi type), và Ghi chú KHÔNG đang focus (tránh chụp đúng lúc layout còn đang
+                            // co giãn giữa chừng animation IME — đảm bảo tính ở thời điểm layout đã ổn định).
+                            val viewportTop = formColumnCoordinates?.positionInWindow()?.y
+                            val noteTop = coordinates.positionInWindow().y
+                            if (viewportTop != null && ghiChuScrollTarget == null && !noteFocused) {
+                                ghiChuScrollTarget = (scrollState.value + (noteTop - viewportTop))
+                                    .roundToInt()
+                                    .coerceAtLeast(0)
+                            }
+                        }
                 ) {
 
                     OutlinedTextField(
@@ -686,10 +686,15 @@ fun AddEditTransactionScreen(
                                 if (it.isFocused) {
                                     // Lưu lại vị trí cuộn TRƯỚC khi cuộn lên đỉnh — chỉ lưu nếu đang null để
                                     // không bị ghi đè bởi các lần onFocusChanged khác trên cùng 1 lần focus.
-                                    // Việc TÍNH + THỰC HIỆN cuộn lên đỉnh đã dời sang LaunchedEffect(noteFocused,
-                                    // imeVisible) ở trên — chờ IME mở xong mới đọc toạ độ, tránh race condition.
                                     if (scrollOffsetBeforeNoteFocus == null) {
                                         scrollOffsetBeforeNoteFocus = scrollState.value
+                                    }
+                                    // Dùng target đã CACHE SẴN (tính 1 lần lúc layout ổn định ở
+                                    // onGloballyPositioned) — không tính lại toạ độ ngay lúc focus nữa.
+                                    // Nếu cache vẫn null (edge case, layout chưa kịp đo) thì KHÔNG cuộn,
+                                    // tránh tính live rủi ro như trước.
+                                    noteScope.launch {
+                                        scrollState.animateScrollTo(ghiChuScrollTarget ?: scrollState.value)
                                     }
                                 } else {
                                     // Mất focus — cuộn trả lại đúng vị trí trước khi Ghi chú được focus.
