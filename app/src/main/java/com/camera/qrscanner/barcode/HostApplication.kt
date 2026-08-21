@@ -20,16 +20,14 @@ class HostApplication : BaseApplication() {
     override fun onCreate() {
         super.onCreate()
         // Default cờ bật/tắt ads app tự hiển thị (MIGRATE_ADS_TO_LIB §11). Console override sau khi fetch.
+        // Chính sách hiện tại: CHỈ 1 vị trí ad app tự hiển thị — native_more ở tab Hơn (MoreScreen).
+        // Intro/Permission KHÔNG còn gọi ad nào trong code (xem IntroScreen.kt/PermissionScreen.kt) nên
+        // không cần cờ enable riêng cho chúng nữa — dù Remote Config console có set gì cũng vô nghĩa.
         FirebaseRemoteConfigUtil.getInstance().setAppDefaults(
             mapOf(
-                "native_permission_enable" to true,
-                "native_intro1_enable" to true,
-                "native_intro2_enable" to true,
-                "native_intro3_enable" to true,
-                "native_intro4_enable" to true,
-                "positionIntrol" to "[[1,22,3,4],[1,2,33,4],[1,2,3,4]]",
                 "count_app_open" to 3L,
                 "organic_number_not_guide" to 1L,
+                "native_more_enable" to true,
             ),
         )
     }

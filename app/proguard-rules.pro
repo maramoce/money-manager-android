@@ -17,6 +17,7 @@
 }
 
 # Room — thêm lại khi app thật dùng Room (khung sườn hiện không có Entity/Dao/Database nào).
+-keep @androidx.room.Entity class * { *; }
 
 # Gson serialization
 -keep class com.google.gson.** { *; }

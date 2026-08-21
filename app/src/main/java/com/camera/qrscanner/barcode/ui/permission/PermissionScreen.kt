@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -48,8 +47,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.camera.qrscanner.barcode.R
-import com.camera.qrscanner.barcode.ads.AdManager
-import com.camera.qrscanner.barcode.ads.NativeAdSlot
 import com.camera.qrscanner.barcode.ui.common.HandClickHint
 
 @Composable
@@ -57,11 +54,6 @@ fun PermissionScreen(onDone: () -> Unit) {
     val context = LocalContext.current
 
     var perNoti by remember { mutableStateOf(hasNoti(context)) }
-
-    // native_permission: nếu màn có ad → phải đợi ad settle (impression/lỗi) mới cho auto-next.
-    val adUnit = AdManager.getAdUnitId(context, "native_permission")
-    val adEnabled = AdManager.isAdEnabled("native_permission_enable") && adUnit.isNotBlank()
-    var adSettled by remember { mutableStateOf(!adEnabled) } // không ad → coi như đã settle
 
     val notiLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -85,16 +77,9 @@ fun PermissionScreen(onDone: () -> Unit) {
             notiLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
-    // Đủ quyền + ad đã settle (nếu có) → tự sang Main
-    LaunchedEffect(perNoti, adSettled) {
-        if (perNoti && adSettled) onDone()
-    }
-    // Fallback: ad treo quá lâu vẫn nhả gate để không kẹt màn Permission.
-    LaunchedEffect(Unit) {
-        if (adEnabled) {
-            kotlinx.coroutines.delay(6000)
-            adSettled = true
-        }
+    // Đủ quyền → tự sang Main (không còn ad ở màn này nên không cần đợi gì thêm).
+    LaunchedEffect(perNoti) {
+        if (perNoti) onDone()
     }
 
     fun requestNoti() {
@@ -144,16 +129,6 @@ fun PermissionScreen(onDone: () -> Unit) {
                 onRequest = { requestNoti() },
             )
             // Thêm PermRow khác ở đây khi app thật cần quyền tính năng riêng (camera/location/...).
-        }
-
-        // native_permission (lib) — cố định đáy, chừa safe area nav bar (màn này không có bottom nav).
-        if (adEnabled) {
-            NativeAdSlot(
-                slotName = "nativesdfsadd_permission",
-                unitId = adUnit,
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
-                onImpressionOrError = { adSettled = true },
-            )
         }
     }
 }

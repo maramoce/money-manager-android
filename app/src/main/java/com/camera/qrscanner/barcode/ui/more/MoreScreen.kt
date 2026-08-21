@@ -25,8 +25,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.camera.qrscanner.barcode.BuildConfig
 import com.camera.qrscanner.barcode.R
+import com.camera.qrscanner.barcode.ads.AdManager
+import com.camera.qrscanner.barcode.ads.NativeAdSlot
 import com.camera.qrscanner.barcode.ui.common.AppTopBar
 import com.camera.qrscanner.barcode.ui.theme.IconGray
 import com.camera.qrscanner.barcode.ui.theme.PremiumGold
@@ -84,19 +84,15 @@ fun MoreScreen(
             },
         )
 
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clickable(onClick = onOpenReferral),
-        ) {
-            Text(
-                stringResource(R.string.mm_more_referral_banner),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(16.dp),
+        // Native ad của tab Hơn: dưới top bar, trước lưới 3×3 (khớp app tham khảo).
+        if (AdManager.isAdEnabled("native_more_enable")) {
+            NativeAdSlot(
+                slotName = "native_more",
+                unitId = AdManager.getAdUnitId(context, "native_more"),
+                isSmall = false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
 
