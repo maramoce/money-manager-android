@@ -640,6 +640,7 @@ fun AddEditTransactionScreen(
 
             var noteColumnCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             val noteScope = rememberCoroutineScope()
+            var scrollOffsetBeforeNoteFocus by remember { mutableStateOf<Int?>(null) }
 
             FormRowItem(label = "Ghi chú") {
 
@@ -668,6 +669,12 @@ fun AddEditTransactionScreen(
                                 // như bringIntoView() cũ) — tự tính offset cần cuộn tới bằng toạ độ thật
                                 // của Column Ghi chú so với đỉnh Column cuộn ngoài cùng, rồi animateScrollTo.
                                 if (it.isFocused) {
+                                    // Lưu lại vị trí cuộn TRƯỚC khi cuộn lên đỉnh — chỉ lưu nếu đang null để
+                                    // không bị ghi đè bởi các lần onFocusChanged khác trên cùng 1 lần focus.
+                                    if (scrollOffsetBeforeNoteFocus == null) {
+                                        scrollOffsetBeforeNoteFocus = scrollState.value
+                                    }
+
                                     val viewportTop = formColumnCoordinates?.positionInWindow()?.y
                                     val noteTop = noteColumnCoordinates?.positionInWindow()?.y
                                     if (viewportTop != null && noteTop != null) {
@@ -677,6 +684,14 @@ fun AddEditTransactionScreen(
                                         noteScope.launch {
                                             scrollState.animateScrollTo(target)
                                         }
+                                    }
+                                } else {
+                                    // Mất focus — cuộn trả lại đúng vị trí trước khi Ghi chú được focus.
+                                    scrollOffsetBeforeNoteFocus?.let { savedOffset ->
+                                        noteScope.launch {
+                                            scrollState.animateScrollTo(savedOffset)
+                                        }
+                                        scrollOffsetBeforeNoteFocus = null
                                     }
                                 }
                             },
