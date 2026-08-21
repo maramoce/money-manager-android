@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -785,6 +786,14 @@ fun AddEditTransactionScreen(
                     )
                 }
             }
+
+            // Đệm cuối trang — KHÔNG hiển thị nội dung gì, chỉ tạo thêm "khoảng trống có thể cuộn" bên
+            // dưới "Ghi nhớ" để verticalScroll có đủ slack cho scrollState.animateScrollTo(...) ở ô Ghi
+            // chú (và bất kỳ field nào sau này) cuộn được LÊN TỚI đỉnh viewport — trước đây maxValue bị
+            // chặn sớm vì "Ghi nhớ" là field cuối cùng, không còn nội dung nào bên dưới để cuộn qua.
+            Spacer(
+                modifier = Modifier.height(LocalConfiguration.current.screenHeightDp.dp)
+            )
         }
 
         // Time Picker
