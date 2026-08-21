@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -54,7 +55,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AddEditTransactionScreen(
     onDone: () -> Unit,
@@ -642,6 +643,23 @@ fun AddEditTransactionScreen(
             val noteScope = rememberCoroutineScope()
             var scrollOffsetBeforeNoteFocus by remember { mutableStateOf<Int?>(null) }
 
+            // Chờ IME thật sự mở xong (isImeVisible) rồi mới đọc toạ độ + cuộn — tránh tính target bằng
+            // toạ độ CHƯA ổn định (trước khi bàn phím mở, layout còn co giãn do imePadding()), việc từng
+            // gây overshoot đẩy Ghi chú ra khỏi khung hình khi nó đã gần sát đỉnh sẵn.
+            val imeVisible = WindowInsets.isImeVisible
+            LaunchedEffect(noteFocused, imeVisible) {
+                if (noteFocused && imeVisible) {
+                    val viewportTop = formColumnCoordinates?.positionInWindow()?.y
+                    val noteTop = noteColumnCoordinates?.positionInWindow()?.y
+                    if (viewportTop != null && noteTop != null) {
+                        val target = (scrollState.value + (noteTop - viewportTop))
+                            .roundToInt()
+                            .coerceIn(0, scrollState.maxValue)
+                        scrollState.animateScrollTo(target)
+                    }
+                }
+            }
+
             FormRowItem(label = "Ghi chú") {
 
                 Column(
@@ -665,25 +683,13 @@ fun AddEditTransactionScreen(
                             .fillMaxWidth()
                             .onFocusChanged {
                                 noteFocused = it.isFocused
-                                // Ghi chú phải nằm SÁT ĐỈNH viewport khi focus (không chỉ "vừa đủ thấy"
-                                // như bringIntoView() cũ) — tự tính offset cần cuộn tới bằng toạ độ thật
-                                // của Column Ghi chú so với đỉnh Column cuộn ngoài cùng, rồi animateScrollTo.
                                 if (it.isFocused) {
                                     // Lưu lại vị trí cuộn TRƯỚC khi cuộn lên đỉnh — chỉ lưu nếu đang null để
                                     // không bị ghi đè bởi các lần onFocusChanged khác trên cùng 1 lần focus.
+                                    // Việc TÍNH + THỰC HIỆN cuộn lên đỉnh đã dời sang LaunchedEffect(noteFocused,
+                                    // imeVisible) ở trên — chờ IME mở xong mới đọc toạ độ, tránh race condition.
                                     if (scrollOffsetBeforeNoteFocus == null) {
                                         scrollOffsetBeforeNoteFocus = scrollState.value
-                                    }
-
-                                    val viewportTop = formColumnCoordinates?.positionInWindow()?.y
-                                    val noteTop = noteColumnCoordinates?.positionInWindow()?.y
-                                    if (viewportTop != null && noteTop != null) {
-                                        val target = (scrollState.value + (noteTop - viewportTop))
-                                            .roundToInt()
-                                            .coerceIn(0, scrollState.maxValue)
-                                        noteScope.launch {
-                                            scrollState.animateScrollTo(target)
-                                        }
                                     }
                                 } else {
                                     // Mất focus — cuộn trả lại đúng vị trí trước khi Ghi chú được focus.
@@ -701,6 +707,9 @@ fun AddEditTransactionScreen(
                         ),
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                             imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { focusManager.clearFocus() }
                         ),
                         singleLine = true
                     )
