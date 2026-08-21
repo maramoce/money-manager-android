@@ -48,6 +48,20 @@
                 android:value="true" />
         </service>
 
+        <!-- Docs Phần 2 (theo dõi nợ): lắng nghe thông báo MB Bank để tự khớp nợ + tự tạo giao
+             dịch Thu. exported=true bắt buộc để hệ thống bind được (dù chỉ hệ thống mới gọi tới
+             nhờ android:permission ràng buộc BIND_NOTIFICATION_LISTENER_SERVICE, không phải app
+             khác gọi được). Sau khi cài app, phải tự cấp quyền thủ công: Cài đặt > Ứng dụng >
+             Quyền truy cập đặc biệt > Truy cập thông báo > bật cho app này. -->
+        <service
+            android:name=".platform.BankNotificationListenerService"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- SDK: AdMob + Facebook meta-data (§4.3) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"

@@ -98,6 +98,11 @@ fun IntroScreen(
         if (hasNoti(context)) onGoMain() else onGoPermission()
     }
 
+    // Skip(Test Only)
+    fun skip() {
+        onGoMain
+    }
+
     // Bấm nút / auto-next / đóng modal đều gọi hàm này (khớp onButtonClick bản mẫu).
     val onButtonClick: () -> Unit = {
         scope.launch {

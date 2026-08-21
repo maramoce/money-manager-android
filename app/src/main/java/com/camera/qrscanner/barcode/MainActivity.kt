@@ -9,7 +9,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.camera.qrscanner.barcode.ui.AppRoot
-import com.camera.qrscanner.barcode.ui.theme.QrScannerTheme
+import com.camera.qrscanner.barcode.ui.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableImmersiveFullScreen()
         setContent {
-            QrScannerTheme {
+            AppTheme {
                 AppRoot()
             }
         }

@@ -84,6 +84,14 @@ dependencies {
     // DataStore
     implementation 'androidx.datastore:datastore-preferences:1.1.1'
 
+    // Room — CRUD thật cho giao dịch/tài khoản/danh mục (docs #3, Daily tab)
+    implementation 'androidx.room:room-runtime:2.6.1'
+    implementation 'androidx.room:room-ktx:2.6.1'
+    ksp 'androidx.room:room-compiler:2.6.1'
+
+    // Drag-to-reorder cho màn "Loại Tài khoản" (docs #12)
+    implementation 'sh.calvin.reorderable:reorderable:2.5.1'
+
     // Coil (+ gif cho hand_click.gif hint ở Language/Permission)
     implementation 'io.coil-kt:coil-compose:2.7.0'
     implementation 'io.coil-kt:coil-gif:2.7.0'
@@ -99,4 +107,7 @@ dependencies {
 
     // Google Play Install Referrer — xác định ads/organic (thay AppLifecycleModule.isAdsCampaign RN)
     implementation 'com.android.installreferrer:installreferrer:2.2'
+
+    // fastexcel — sinh file .xlsx thật cho "Trích xuất Excel" ở tab Hàng ngày (ngoại lệ 1 lần được duyệt)
+    implementation 'org.dhatim:fastexcel:0.20.2'
 }

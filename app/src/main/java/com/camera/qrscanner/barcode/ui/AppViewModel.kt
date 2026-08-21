@@ -36,7 +36,12 @@ class AppViewModel @Inject constructor(
     private val _startDestination = MutableStateFlow<String?>(null)
     val startDestination: StateFlow<String?> = _startDestination
 
+    // null = đang đọc DataStore; true/false = đã biết PIN có bật hay không (docs #9 Passcode Lock).
+    private val _pinEnabled = MutableStateFlow<Boolean?>(null)
+    val pinEnabled: StateFlow<Boolean?> = _pinEnabled
+
     init {
+        viewModelScope.launch { _pinEnabled.value = repo.isPinEnabled() }
         viewModelScope.launch {
             val goToHomeNumber = repo.incrementAppOpen()
             val isAdsCampaign = resolveCampaign()
@@ -51,7 +56,7 @@ class AppViewModel @Inject constructor(
                 goToHomeNumber <= organicNotGuide ||
                     goToHomeNumber >= countAppOpen + organicNotGuide
             }
-            _startDestination.value = if (goToHome) Dest.ONB_INTRO else Dest.ONB_INTRO
+            _startDestination.value = if (goToHome) Dest.DAILY else Dest.ONB_INTRO
         }
     }
 

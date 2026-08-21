@@ -1,6 +1,177 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">QR Scanner - Barcode Generator</string>
+    <string name="app_name">Money Manager</string>
+
+    <!-- ===== Money Manager — bottom nav tabs ===== -->
+    <string name="mm_tab_daily" formatted="false">Hàng ngày</string>
+    <string name="mm_tab_stats" formatted="false">Thống kê</string>
+    <string name="mm_tab_accounts" formatted="false">Tài khoản</string>
+    <string name="mm_tab_more" formatted="false">Hơn</string>
+
+    <!-- ===== Money Manager — Daily tab (docs #3) ===== -->
+    <string name="mm_daily_search_hint" formatted="false">Tìm kiếm giao dịch</string>
+    <string name="mm_daily_income" formatted="false">Thu</string>
+    <string name="mm_daily_expense" formatted="false">Chi</string>
+    <string name="mm_daily_balance" formatted="false">Chênh lệch</string>
+    <string name="mm_daily_empty" formatted="false">Chưa có giao dịch nào.\nBấm (+) để tạo giao dịch đầu tiên</string>
+    <string name="mm_daily_filter_dialog_title" formatted="false">Chọn tháng</string>
+
+    <!-- ===== Money Manager — Add/Edit transaction ===== -->
+    <string name="mm_tx_new_title" formatted="false">Giao dịch mới</string>
+    <string name="mm_tx_edit_title" formatted="false">Sửa giao dịch</string>
+    <string name="mm_tx_expense" formatted="false">Chi tiêu</string>
+    <string name="mm_tx_income" formatted="false">Thu nhập</string>
+    <string name="mm_tx_category" formatted="false">Danh mục</string>
+    <string name="mm_tx_account" formatted="false">Tài khoản</string>
+    <string name="mm_tx_note_hint" formatted="false">Ghi chú</string>
+    <string name="mm_tx_save" formatted="false">Lưu</string>
+    <string name="mm_tx_cancel" formatted="false">Huỷ</string>
+    <string name="mm_tx_select_category" formatted="false">Chọn danh mục</string>
+    <string name="mm_tx_new_category" formatted="false">Danh mục mới</string>
+    <string name="mm_tx_new_category_hint" formatted="false">Tên danh mục</string>
+    <string name="mm_tx_new_category_title" formatted="false">Tạo danh mục mới</string>
+    <string name="mm_tx_select_account" formatted="false">Chọn tài khoản</string>
+
+    <!-- ===== Money Manager — Stats tab (docs #4) ===== -->
+    <string name="mm_stats_expense" formatted="false">Chi tiêu</string>
+    <string name="mm_stats_income" formatted="false">Thu nhập</string>
+    <string name="mm_stats_empty" formatted="false">Không có dữ liệu.</string>
+    <string name="mm_stats_period" formatted="false">Tháng 8, 2026</string>
+
+    <!-- ===== Money Manager — Accounts tab (docs #5) ===== -->
+    <string name="mm_accounts_total" formatted="false">Cộng</string>
+    <string name="mm_accounts_total_asset" formatted="false">Tài sản</string>
+    <string name="mm_accounts_total_debt" formatted="false">Khoản nợ</string>
+    <string name="mm_accounts_group_asset" formatted="false">Tài sản</string>
+    <string name="mm_accounts_group_debt" formatted="false">Nợ / Thẻ tín dụng</string>
+    <string name="mm_accounts_group_investment" formatted="false">Đầu tư / Tiết kiệm</string>
+
+    <!-- ===== Money Manager — More hub (docs #6) ===== -->
+    <string name="mm_more_title" formatted="false">Cài đặt</string>
+    <string name="mm_more_grid_settings" formatted="false">Cài đặt</string>
+    <string name="mm_more_grid_account" formatted="false">Tài khoản</string>
+    <string name="mm_more_grid_password" formatted="false">Mật khẩu</string>
+    <string name="mm_more_grid_calcbox" formatted="false">CalcBox</string>
+    <string name="mm_more_grid_websync" formatted="false">Xem trên PC</string>
+    <string name="mm_more_grid_backup" formatted="false">Sao lưu</string>
+    <string name="mm_more_grid_feedback" formatted="false">Thông tin phản hồi</string>
+    <string name="mm_more_grid_help" formatted="false">Trợ giúp</string>
+    <string name="mm_more_grid_about" formatted="false">Giới thiệu</string>
+    <string name="mm_more_referral_banner" formatted="false">Giới thiệu bạn bè &amp; Đổi điểm</string>
+    <string name="mm_more_remove_ads" formatted="false">Loại bỏ các quảng cáo</string>
+
+    <!-- ===== Money Manager — General settings (docs #7) ===== -->
+    <string name="mm_gs_title" formatted="false">Cài đặt chung</string>
+    <string name="mm_gs_group_category" formatted="false">Thể loại/Lặp lại</string>
+    <string name="mm_gs_income_category" formatted="false">Thể loại Thu</string>
+    <string name="mm_gs_expense_category" formatted="false">Thể loại Chi</string>
+    <string name="mm_gs_subcategory" formatted="false">Tiểu thể loại</string>
+    <string name="mm_gs_budget" formatted="false">Cài đặt Ngân quỹ</string>
+    <string name="mm_gs_repeat" formatted="false">Cài đặt Lặp lại</string>
+    <string name="mm_gs_group_general" formatted="false">Cài đặt</string>
+    <string name="mm_gs_currency" formatted="false">Cài đặt Tiền tệ</string>
+    <string name="mm_gs_exchange_rate" formatted="false">Cài đặt Tỷ giá</string>
+    <string name="mm_gs_start_screen" formatted="false">Start Screen</string>
+    <string name="mm_gs_month_cycle" formatted="false">Thiết lập chu kỳ tháng</string>
+    <string name="mm_gs_week_start" formatted="false">Ngày bắt đầu tuần</string>
+    <string name="mm_gs_scroll" formatted="false">Cài đặt Cuộn</string>
+    <string name="mm_gs_gesture" formatted="false">Vuốt cử chỉ</string>
+    <string name="mm_gs_group_input" formatted="false">Nhập liệu &amp; Giao diện</string>
+    <string name="mm_gs_color" formatted="false">Thu/Chi Cài đặt Màu</string>
+    <string name="mm_gs_input_time" formatted="false">Thời gian đầu vào</string>
+    <string name="mm_gs_memo_display" formatted="false">Giao dịch &gt; Hiển thị ghi nhớ</string>
+    <string name="mm_gs_autocomplete" formatted="false">Autocomplete</string>
+    <string name="mm_gs_input_order" formatted="false">Thứ tự đầu vào</string>
+    <string name="mm_gs_memo_button" formatted="false">Cài đặt nút ghi nhớ</string>
+    <string name="mm_gs_group_other" formatted="false">Khác</string>
+    <string name="mm_gs_password" formatted="false">Mật khẩu</string>
+    <string name="mm_gs_alarm" formatted="false">Báo thức cài đặt</string>
+    <string name="mm_gs_quick_add" formatted="false">Thêm nhanh</string>
+    <string name="mm_gs_style" formatted="false">Phong cách</string>
+    <string name="mm_gs_widget" formatted="false">Cài đặt tiện ích</string>
+    <string name="mm_gs_language" formatted="false">Cài đặt ngôn ngữ</string>
+
+    <!-- ===== Money Manager — Account config (docs #8) ===== -->
+    <string name="mm_ac_title" formatted="false">Cài đặt tài khoản</string>
+    <string name="mm_ac_account_type" formatted="false">Loại Tài khoản</string>
+    <string name="mm_ac_account_settings" formatted="false">Cài đặt Tài khoản</string>
+    <string name="mm_ac_deleted_type" formatted="false">Loại Tài khoản bị xóa</string>
+    <string name="mm_ac_deleted_assets" formatted="false">Tài sản bị xóa</string>
+    <string name="mm_ac_transfer_as_expense" formatted="false">Đặt Chuyển khoản như Chi</string>
+    <string name="mm_ac_card_display" formatted="false">Card expenses display config</string>
+    <string name="mm_ac_empty_list" formatted="false">Danh sách trống</string>
+
+    <!-- ===== Money Manager — Passcode lock (docs #9) ===== -->
+    <string name="mm_pc_title_setup" formatted="false">Thiết lập mật khẩu</string>
+    <string name="mm_pc_title_auth" formatted="false">Xác nhận mật khẩu</string>
+    <string name="mm_pc_enter_new" formatted="false">Nhập mật khẩu mới</string>
+    <string name="mm_pc_enter_confirm" formatted="false">Nhập lại mật khẩu</string>
+    <string name="mm_pc_enter" formatted="false">Nhập mật khẩu</string>
+    <string name="mm_pc_wrong" formatted="false">Sai mật khẩu, vui lòng thử lại</string>
+    <string name="mm_pc_mismatch" formatted="false">Mật khẩu không khớp, vui lòng thử lại</string>
+
+    <!-- ===== Money Manager — Web sync (docs #10) ===== -->
+    <string name="mm_ws_title" formatted="false">Xem trên PC</string>
+    <string name="mm_ws_instruction" formatted="false">Kết nối điện thoại và máy tính vào cùng một mạng Wi-Fi/Router, sau đó truy cập địa chỉ IP hiển thị bên dưới bằng trình duyệt trên máy tính.</string>
+    <string name="mm_ws_warning" formatted="false">Không nên sử dụng tính năng này ở mạng Wi-Fi công cộng vì lý do bảo mật.</string>
+    <string name="mm_ws_enable_pin" formatted="false">Bật mật mã</string>
+    <string name="mm_ws_start" formatted="false">Khởi đầu</string>
+    <string name="mm_ws_stop" formatted="false">Dừng</string>
+    <string name="mm_ws_server_running" formatted="false">Đang chạy tại: http://192.168.1.42:8080</string>
+
+    <!-- ===== Money Manager — Backup &amp; restore (docs #11) ===== -->
+    <string name="mm_br_title" formatted="false">Sao lưu</string>
+    <string name="mm_br_group_drive" formatted="false">Google Drive</string>
+    <string name="mm_br_drive_backup" formatted="false">Google Drive Sao lưu</string>
+    <string name="mm_br_drive_off" formatted="false">Đang Tắt</string>
+    <string name="mm_br_drive_on" formatted="false">Đang Bật</string>
+    <string name="mm_br_group_local" formatted="false">Sao lưu cục bộ &amp; Xuất file</string>
+    <string name="mm_br_device" formatted="false">Thiết bị</string>
+    <string name="mm_br_export_backup_email" formatted="false">Trích xuất tập tin sao lưu qua e-mail</string>
+    <string name="mm_br_export_excel_email" formatted="false">Trích xuất Excel (.xlsx) qua e-mail</string>
+    <string name="mm_br_import_excel" formatted="false">Nhập tệp Excel</string>
+    <string name="mm_br_export_image" formatted="false">Xuất tệp ảnh</string>
+    <string name="mm_br_import_image" formatted="false">Nhập tệp ảnh</string>
+    <string name="mm_br_group_reset" formatted="false">Khởi tạo</string>
+    <string name="mm_br_reset_setup" formatted="false">Thiết lập lại</string>
+    <string name="mm_br_reset_all" formatted="false">Tất cả khởi tạo</string>
+    <string name="mm_br_reset_cycle" formatted="false">Chu kỳ khởi tạo</string>
+    <string name="mm_br_confirm_title" formatted="false">Xác nhận xóa toàn bộ dữ liệu</string>
+    <string name="mm_br_confirm_msg" formatted="false">Hành động này sẽ xóa toàn bộ dữ liệu và không thể khôi phục. Bạn có chắc chắn muốn tiếp tục?</string>
+    <string name="mm_br_confirm_msg2" formatted="false">Đây là hành động cuối cùng — toàn bộ giao dịch, tài khoản và cài đặt sẽ bị xóa vĩnh viễn. Xác nhận lần nữa để tiếp tục.</string>
+
+    <!-- ===== Money Manager — About info (docs #12) ===== -->
+    <string name="mm_ai_title" formatted="false">Giới thiệu</string>
+    <string name="mm_ai_developer" formatted="false">Realbyte Inc.</string>
+    <string name="mm_ai_email" formatted="false">help@realbyteapps.com</string>
+    <string name="mm_ai_website" formatted="false">www.realbyteapps.com</string>
+    <string name="mm_ai_thanks_title" formatted="false">Special thanks</string>
+    <string name="mm_ai_feedback" formatted="false">Thông tin phản hồi</string>
+    <string name="mm_ai_check_update" formatted="false">Kiểm tra cập nhật</string>
+    <string name="mm_ai_stock" formatted="false">Cổ phiếu</string>
+    <string name="mm_ai_wrong_translation" formatted="false">Dịch sai</string>
+    <string name="mm_ai_rate_review" formatted="false">Tỷ lệ và ý kiến</string>
+    <string name="mm_ai_privacy" formatted="false">Chính sách bảo mật</string>
+    <string name="mm_ai_oss_license" formatted="false">Giấy phép nguồn mở</string>
+
+    <!-- ===== Money Manager — Help center (docs #13) ===== -->
+    <string name="mm_hc_title" formatted="false">Trợ giúp</string>
+    <string name="mm_hc_search_hint" formatted="false">Tìm kiếm hướng dẫn</string>
+    <string name="mm_hc_guide_title" formatted="false">Android User Guide</string>
+
+    <!-- ===== Money Manager — Referral &amp; rewards (docs #14) ===== -->
+    <string name="mm_ref_title" formatted="false">Giới thiệu</string>
+    <string name="mm_ref_code_reg" formatted="false">Code Reg</string>
+    <string name="mm_ref_points_suffix" formatted="false">Point</string>
+    <string name="mm_ref_code_label" formatted="false">Mã giới thiệu của bạn</string>
+    <string name="mm_ref_add_info" formatted="false">Thêm thông tin</string>
+    <string name="mm_ref_share" formatted="false">Gửi mã cho người đưa tin</string>
+    <string name="mm_ref_redeem_title" formatted="false">Đổi điểm</string>
+    <string name="mm_ref_redeem_websync" formatted="false">Xem trên PC</string>
+    <string name="mm_ref_redeem_unlimited_accounts" formatted="false">Số tài khoản không giới hạn [15 → vô hạn]</string>
+    <string name="mm_ref_require_point">Yêu cầu: %1$d Point</string>
+    <string name="mm_ref_enter_code_dialog_title" formatted="false">Nhập mã giới thiệu</string>
+    <string name="mm_ref_enter_code_hint" formatted="false">Nhập mã code từ bạn bè</string>
     <string name="select_country">Select country</string>
     <string name="CALL" formatted="false">Call</string>
     <string name="WiFI" formatted="false">Wi-Fi</string>
@@ -13,11 +184,11 @@
     <string name="SAVE" formatted="false">Save</string>
     <string name="af84d5" formatted="false">per year</string>
     <string name="saving_image" formatted="false">Saving image...</string>
-    <string name="intro1" formatted="false">Quick QR Scanning</string>
+    <string name="intro1" formatted="false">Ghi chép thu chi nhanh chóng</string>
     <string name="NOT_FIND_QRCODE" formatted="false">QR Code not found in the image</string>
-    <string name="intro1Sub" formatted="false">Instantly scan QR codes wherever you are</string>
+    <string name="intro1Sub" formatted="false">Ghi lại mọi khoản thu chi hàng ngày chỉ trong vài giây</string>
     <string name="close" formatted="false">Close</string>
-    <string name="intro4" formatted="false">Multi-Code Scanning</string>
+    <string name="intro4" formatted="false">Bảo mật riêng tư</string>
     <string name="vibrate" formatted="false">Vibrate</string>
     <string name="START" formatted="false">Start</string>
     <string name="TEXT_MESSAGE" formatted="false">Text Message</string>
@@ -43,7 +214,7 @@
     <string name="perSub" formatted="false">The app requires permission to use camera, and
           notifications</string>
     <string name="layout_thanks" formatted="false">Thank you for your rating</string>
-    <string name="intro2" formatted="false">Build Your Scan History</string>
+    <string name="intro2" formatted="false">Thống kê trực quan</string>
     <string name="NONE" formatted="false">None</string>
     <string name="requestCamera" formatted="false">Request access</string>
     <string name="ConnectionSuccessful" formatted="false">Connection successful</string>
@@ -59,8 +230,8 @@
     <string name="CONTACT_US" formatted="false">Contact Us</string>
     <string name="delete_history_success" formatted="false">History deleted successfully!</string>
     <string name="GENERAL_SETTINGS" formatted="false">General Settings</string>
-    <string name="intro3Sub" formatted="false">Enter details and generate a personalized code with
-          ease</string>
+    <string name="intro3Sub" formatted="false">Theo dõi tiền mặt, ngân hàng, thẻ tín dụng và tiết kiệm
+          trong cùng một nơi</string>
     <string name="ConnectionFailed" formatted="false">Connection failed</string>
     <string name="tipOther" formatted="false">Other orientation</string>
     <string name="scanImage" formatted="false">Scan image</string>
@@ -74,14 +245,14 @@
     <string name="ADDRESS" formatted="false">Address</string>
     <string name="EMAIL" formatted="false">Email</string>
     <string name="f5776c5" formatted="false">Year</string>
-    <string name="intro3" formatted="false">Create Your QR &amp; Barcode</string>
+    <string name="intro3" formatted="false">Quản lý đa tài khoản</string>
     <string name="HISTORY" formatted="false">History</string>
     <string name="EMAIL_ADDRESS" formatted="false">Email Address</string>
     <string name="MAXIMUM_MESSAGE" formatted="false">You have selected the maximum allowed media
           quantity</string>
     <string name="i874505" formatted="false">Monthly</string>
-    <string name="intro2Sub" formatted="false">Capture, store, and organize every scanned code
-          smartly</string>
+    <string name="intro2Sub" formatted="false">Xem biểu đồ chi tiêu/thu nhập theo từng danh mục, nắm rõ
+          dòng tiền mỗi tháng</string>
     <string name="SAVE_OPTION" formatted="false">Save Option</string>
     <string name="aw4" formatted="false">Not useful</string>
     <string name="CONTENT" formatted="false">Content</string>
@@ -149,8 +320,8 @@
     <string name="noti" formatted="false">Notification</string>
     <string name="newVersion_isReady_mss" formatted="false">Please update the app to continue using
           it!</string>
-    <string name="intro4Sub" formatted="false">Ideal for scanning several codes during data
-          collection tasks</string>
+    <string name="intro4Sub" formatted="false">Khoá ứng dụng bằng mã PIN 4 số, dữ liệu tài chính của
+          bạn luôn được bảo vệ</string>
     <string name="light" formatted="false">Light</string>
     <string name="Utilitles" formatted="false">Utilitles</string>
     <string name="tip90" formatted="false">Orientation 90°</string>

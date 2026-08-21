@@ -2,4 +2,6 @@
 <paths>
     <cache-path name="images" path="images/" />
     <external-cache-path name="ext_images" path="images/" />
+    <!-- File .xlsx tạm để chia sẻ qua share sheet (Trích xuất Excel, tab Hàng ngày) — không lưu vào bộ nhớ máy. -->
+    <cache-path name="exports" path="exports/" />
 </paths>
