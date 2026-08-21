@@ -132,3 +132,15 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# fastexcel (org.dhatim:fastexcel) — sinh file .xlsx (docs: PROGUARD_SDK_RECIPES.md).
+# Kiểm tra thật: giải nén fastexcel-0.20.2.jar → KHÔNG có consumer-rules.pro/proguard.txt nào bên
+# trong (chỉ có .class thường) → tự khai rule conservative theo hướng dẫn (không đoán được reflection
+# nội bộ của lib chỉ qua đọc mã nguồn ngoài, safe default).
+-keep class org.dhatim.fastexcel.** { *; }
+-dontwarn org.dhatim.fastexcel.**
+
+# sh.calvin.reorderable — drag-to-reorder cho màn "Loại Tài khoản". Kiểm tra thật: giải nén
+# reorderable-debug.aar → CÓ proguard.txt nhưng file rỗng (0 byte, lib không tự khai gì). Áp 3 câu hỏi
+# PROGUARD_SDK_RECIPES.md: không JNI, không reflection, không model serialize (thuần Kotlin/Compose
+# state + drag gesture) → cả 3 đều "không" → KHÔNG cần thêm rule.
