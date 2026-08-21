@@ -38,6 +38,7 @@ import com.camera.qrscanner.barcode.ui.daily.TransactionDetailScreen
 import com.camera.qrscanner.barcode.ui.intro.IntroScreen
 import com.camera.qrscanner.barcode.ui.more.AboutInfoScreen
 import com.camera.qrscanner.barcode.ui.more.AccountConfigScreen
+import com.camera.qrscanner.barcode.ui.more.FeedbackScreen
 import com.camera.qrscanner.barcode.ui.more.AccountTypesDeletedScreen
 import com.camera.qrscanner.barcode.ui.more.AccountTypesScreen
 import com.camera.qrscanner.barcode.ui.more.BackupRestoreScreen
@@ -101,6 +102,7 @@ object Dest {
     const val ACCOUNT_TYPES = "account_types"
     const val ACCOUNT_TYPES_DELETED = "account_types_deleted"
     const val ABOUT_INFO = "about_info"
+    const val FEEDBACK = "feedback"
     const val HELP_CENTER = "help_center"
     const val REFERRAL = "referral"
 
@@ -307,7 +309,13 @@ fun AppNav(
             }
             composable(Dest.ACCOUNT_TYPES) { AccountTypesScreen(onBack = navController::popBackStack) }
             composable(Dest.ACCOUNT_TYPES_DELETED) { AccountTypesDeletedScreen(onBack = navController::popBackStack) }
-            composable(Dest.ABOUT_INFO) { AboutInfoScreen(onBack = navController::popBackStack) }
+            composable(Dest.ABOUT_INFO) {
+                AboutInfoScreen(
+                    onBack = navController::popBackStack,
+                    onOpenFeedback = { navController.navigate(Dest.FEEDBACK) },
+                )
+            }
+            composable(Dest.FEEDBACK) { FeedbackScreen(onBack = navController::popBackStack) }
             composable(Dest.HELP_CENTER) { HelpCenterScreen(onBack = navController::popBackStack) }
             composable(Dest.REFERRAL) { ReferralScreen(onBack = navController::popBackStack) }
         }

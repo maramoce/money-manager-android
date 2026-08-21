@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -22,9 +21,7 @@ import com.camera.qrscanner.barcode.ui.common.SettingsMenuRow
 
 /** Thông tin ứng dụng (docs #12) — thông tin nhà phát triển, bản quyền, liên kết pháp lý. */
 @Composable
-fun AboutInfoScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-
+fun AboutInfoScreen(onBack: () -> Unit, onOpenFeedback: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = stringResource(R.string.mm_ai_title), onBack = onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -42,7 +39,7 @@ fun AboutInfoScreen(onBack: () -> Unit) {
                 )
             }
 
-            SettingsMenuRow(title = stringResource(R.string.mm_ai_feedback), onClick = { sendFeedbackEmail(context) })
+            SettingsMenuRow(title = stringResource(R.string.mm_ai_feedback), onClick = onOpenFeedback)
             SettingsMenuRow(title = stringResource(R.string.mm_ai_check_update))
             SettingsMenuRow(title = stringResource(R.string.mm_ai_stock))
             SettingsMenuRow(title = stringResource(R.string.mm_ai_wrong_translation))

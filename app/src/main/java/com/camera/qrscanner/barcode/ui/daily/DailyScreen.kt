@@ -38,6 +38,7 @@ import com.camera.qrscanner.barcode.data.model.Debt
 import com.camera.qrscanner.barcode.data.model.Transaction
 import com.camera.qrscanner.barcode.data.model.TxType
 import com.camera.qrscanner.barcode.ui.common.AmountText
+import com.camera.qrscanner.barcode.ui.common.CheckForAppUpdateWithDialog
 import com.camera.qrscanner.barcode.ui.theme.BalanceBlue
 import com.camera.qrscanner.barcode.ui.theme.DividerColor
 import com.camera.qrscanner.barcode.ui.theme.ExpenseRed
@@ -68,6 +69,9 @@ fun DailyScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+
+    // Home (docs COMMON_ACTIONS.md mục 1) — check bản cập nhật Play tự động, 1 lần khi vào tab này.
+    CheckForAppUpdateWithDialog()
 
     // "Trích xuất Excel" — file .xlsx được ghi ở cacheDir (ExcelExporter/exportToExcel), sự kiện này chỉ
     // để mở share sheet với Uri (content://) đó, không lưu/quảng bá đường dẫn file cho người dùng thấy.

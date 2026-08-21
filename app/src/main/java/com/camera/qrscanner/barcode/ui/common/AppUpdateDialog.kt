@@ -70,6 +70,39 @@ fun CheckForAppUpdateWithDialog() {
     }
 }
 
+/**
+ * Kiểm tra cập nhật THỦ CÔNG (nút "Kiểm tra cập nhật" ở FeedbackScreen) — hoàn toàn TÁCH BIỆT với
+ * [CheckForAppUpdateWithDialog] (auto ở Home, không đụng tới hàm đó). [checkTrigger] tăng lên mỗi lần
+ * người dùng bấm nút để kích hoạt lại LaunchedEffect (0 = chưa bấm lần nào → không tự check khi vào màn).
+ */
+@Composable
+fun ManualCheckForAppUpdate(checkTrigger: Int, onNoUpdateAvailable: () -> Unit = {}) {
+    val context = LocalContext.current
+    var showUpdateDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(checkTrigger) {
+        if (checkTrigger == 0) return@LaunchedEffect
+
+        val appUpdateManager: AppUpdateManager = AppUpdateManagerFactory.create(context)
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
+            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                showUpdateDialog = true
+            } else {
+                onNoUpdateAvailable()
+            }
+        }.addOnFailureListener { e ->
+            Log.w(TAG, "Manual update check failed: ${e.message}")
+            onNoUpdateAvailable()
+        }
+    }
+
+    if (showUpdateDialog) {
+        AppUpdateDialog(
+            onDismiss = { showUpdateDialog = false },
+        )
+    }
+}
+
 @Composable
 fun AppUpdateDialog(
     onDismiss: () -> Unit,
