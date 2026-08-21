@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -50,6 +51,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -361,13 +363,19 @@ fun AddEditTransactionScreen(
         var showTimePicker by remember { mutableStateOf(false) }
         var showDatePicker by remember { mutableStateOf(false) }
 
+        // Hoist ra ngoài (thay vì rememberScrollState() inline trong modifier) vì ô Ghi chú cần gọi
+        // scrollState.animateScrollTo(...) khi focus — xem "5. Ghi chú" phía dưới.
+        val scrollState = rememberScrollState()
+        var formColumnCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .imePadding()
+                .onGloballyPositioned { formColumnCoordinates = it }
         ) {
 
             // 1. Ngày / Giờ
@@ -629,7 +637,7 @@ fun AddEditTransactionScreen(
                     }
             }
 
-            val noteBringIntoViewRequester = remember { BringIntoViewRequester() }
+            var noteColumnCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             val noteScope = rememberCoroutineScope()
 
             FormRowItem(label = "Ghi chú") {
@@ -637,7 +645,7 @@ fun AddEditTransactionScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .bringIntoViewRequester(noteBringIntoViewRequester)
+                        .onGloballyPositioned { noteColumnCoordinates = it }
                 ) {
 
                     OutlinedTextField(
@@ -655,9 +663,19 @@ fun AddEditTransactionScreen(
                             .fillMaxWidth()
                             .onFocusChanged {
                                 noteFocused = it.isFocused
+                                // Ghi chú phải nằm SÁT ĐỈNH viewport khi focus (không chỉ "vừa đủ thấy"
+                                // như bringIntoView() cũ) — tự tính offset cần cuộn tới bằng toạ độ thật
+                                // của Column Ghi chú so với đỉnh Column cuộn ngoài cùng, rồi animateScrollTo.
                                 if (it.isFocused) {
-                                    noteScope.launch {
-                                        noteBringIntoViewRequester.bringIntoView()
+                                    val viewportTop = formColumnCoordinates?.positionInWindow()?.y
+                                    val noteTop = noteColumnCoordinates?.positionInWindow()?.y
+                                    if (viewportTop != null && noteTop != null) {
+                                        val target = (scrollState.value + (noteTop - viewportTop))
+                                            .roundToInt()
+                                            .coerceIn(0, scrollState.maxValue)
+                                        noteScope.launch {
+                                            scrollState.animateScrollTo(target)
+                                        }
                                     }
                                 }
                             },
