@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -61,6 +63,77 @@ fun AddEditTransactionScreen(
     var showCategorySheet by remember { mutableStateOf(false) }
     var showAccountSheet by remember { mutableStateOf(false) }
     var selectingToAccount by remember { mutableStateOf(false) }
+
+    // Ô "Số tiền" — khai báo amountFocused Ở ĐÂY (ngoài Scaffold) vì cả nội dung form (content lambda)
+    // lẫn bottomBar (lambda riêng, khai báo TRƯỚC content) đều cần đọc được state này.
+    var amountFocused by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    var isCalcExpanded by remember { mutableStateOf(false) }
+    // Cộng/trừ/nhân/chia tính ngay ở Screen bằng Long accumulator riêng — KHÔNG đụng
+    // AddEditTransactionViewModel.parseAmount() (chỉ toLongOrNull 1 số thuần, không parse biểu thức).
+    // Mỗi lần bấm phép tính, evaluate ngay rồi push kết quả (chuỗi số thuần) qua onAmountChange(...),
+    // nên amountExpression/calculatedAmount trong ViewModel không bao giờ thấy 1 biểu thức có toán tử.
+    var calcAccumulator by remember { mutableStateOf<Long?>(null) }
+    var pendingOp by remember { mutableStateOf<Char?>(null) }
+    // "," chỉ đổi cách HIỂN THỊ (chèn dấu phân cách hàng nghìn) — không đụng tới amountExpression thật.
+    var showThousandsSeparator by remember { mutableStateOf(false) }
+
+    LaunchedEffect(amountFocused) {
+        if (amountFocused) keyboardController?.hide()
+    }
+
+    fun onDigitPress(digit: String) {
+        val current = uiState.amountExpression
+        val next = if (current == "0") {
+            if (digit == "00") "0" else digit
+        } else {
+            current + digit
+        }
+        viewModel.onAmountChange(next)
+    }
+
+    fun onBackspacePress() {
+        val current = uiState.amountExpression
+        viewModel.onAmountChange(if (current.length <= 1) "0" else current.dropLast(1))
+    }
+
+    fun computeOp(a: Long, op: Char, b: Long): Long = when (op) {
+        '+' -> a + b
+        '-' -> a - b
+        '*' -> a * b
+        '/' -> if (b != 0L) a / b else a
+        else -> b
+    }
+
+    fun onOperatorPress(op: Char) {
+        val currentValue = uiState.amountExpression.toLongOrNull() ?: 0L
+        calcAccumulator = if (pendingOp == null || calcAccumulator == null) {
+            currentValue
+        } else {
+            computeOp(calcAccumulator!!, pendingOp!!, currentValue)
+        }
+        pendingOp = op
+        viewModel.onAmountChange("0")
+    }
+
+    fun onEqualsPress() {
+        val currentValue = uiState.amountExpression.toLongOrNull() ?: 0L
+        val result = if (pendingOp != null && calcAccumulator != null) {
+            computeOp(calcAccumulator!!, pendingOp!!, currentValue)
+        } else {
+            currentValue
+        }
+        calcAccumulator = null
+        pendingOp = null
+        viewModel.onAmountChange(result.toString())
+    }
+
+    fun onAllClearPress() {
+        calcAccumulator = null
+        pendingOp = null
+        viewModel.onAmountChange("0")
+    }
 
     LaunchedEffect(Unit) {
         viewModel.eventFlow.collect { event ->
@@ -176,6 +249,21 @@ fun AddEditTransactionScreen(
         },
 
         bottomBar = {
+            // Ô "Số tiền" đang focus (đã tắt bàn phím hệ thống) — thay thanh nút Lưu/Xoá bằng bàn
+            // phím số riêng, giống cách 1 software keyboard docked ở đáy màn hình sẽ che thanh đó.
+            if (amountFocused) {
+                AmountKeypad(
+                    isExpanded = isCalcExpanded,
+                    onToggleExpand = { isCalcExpanded = !isCalcExpanded },
+                    onDigit = ::onDigitPress,
+                    onBackspace = ::onBackspacePress,
+                    onOperator = ::onOperatorPress,
+                    onEquals = ::onEqualsPress,
+                    onAllClear = ::onAllClearPress,
+                    onThousandsToggle = { showThousandsSeparator = !showThousandsSeparator },
+                    onDone = { focusManager.clearFocus() }
+                )
+            } else {
             Surface(
                 shadowElevation = 8.dp,
                 color = MaterialTheme.colorScheme.surface
@@ -265,6 +353,7 @@ fun AddEditTransactionScreen(
                         }
                     }
                 }
+            }
             }
         }
     ) { innerPadding ->
@@ -371,11 +460,8 @@ fun AddEditTransactionScreen(
                 )
             )
 
-            // 2. Số tiền
-            var amountFocused by remember {
-                mutableStateOf(false)
-            }
-
+            // 2. Số tiền — readOnly + hide bàn phím hệ thống khi focus (xem LaunchedEffect(amountFocused)
+            // phía trên), chỉ nhận input từ AmountKeypad ở bottomBar.
             FormRowItem(label = "Số tiền") {
 
                 Column(
@@ -383,10 +469,13 @@ fun AddEditTransactionScreen(
                 ) {
 
                     OutlinedTextField(
-                        value = uiState.amountExpression,
-                        onValueChange = {
-                            viewModel.onAmountChange(it)
+                        value = if (showThousandsSeparator) {
+                            groupThousands(uiState.amountExpression)
+                        } else {
+                            uiState.amountExpression
                         },
+                        onValueChange = {},
+                        readOnly = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .onFocusChanged {
@@ -981,6 +1070,161 @@ private fun BottomInputIndicator(
                 }
             )
     )
+}
+
+/** Chèn dấu phẩy phân cách hàng nghìn CHỈ để hiển thị (nút "," ở AmountKeypad) — không đụng tới
+ * amountExpression thật gửi cho ViewModel, nên parseAmount() không cần đổi gì. */
+private fun groupThousands(raw: String): String {
+    val negative = raw.startsWith("-")
+    val digits = raw.removePrefix("-")
+    if (digits.length <= 3) return raw
+    val grouped = digits.reversed().chunked(3).joinToString(",").reversed()
+    return if (negative) "-$grouped" else grouped
+}
+
+private sealed class KeypadKey {
+    data class Digit(val value: String) : KeypadKey()
+    object Backspace : KeypadKey()
+    object Plus : KeypadKey()
+    object Minus : KeypadKey()
+    object Multiply : KeypadKey()
+    object Divide : KeypadKey()
+    object Equals : KeypadKey()
+    object AllClear : KeypadKey()
+    object CalcToggle : KeypadKey()
+    object ThousandsSeparator : KeypadKey()
+    object Done : KeypadKey()
+    object Blank : KeypadKey()
+}
+
+// 4 cột x 4 hàng — hàng cuối: [blank, 0, blank, Xong] (Xong luôn ở góc dưới-phải).
+private val BASIC_KEYPAD_KEYS = listOf(
+    KeypadKey.Digit("7"), KeypadKey.Digit("8"), KeypadKey.Digit("9"), KeypadKey.Backspace,
+    KeypadKey.Digit("4"), KeypadKey.Digit("5"), KeypadKey.Digit("6"), KeypadKey.Plus,
+    KeypadKey.Digit("1"), KeypadKey.Digit("2"), KeypadKey.Digit("3"), KeypadKey.CalcToggle,
+    KeypadKey.Blank, KeypadKey.Digit("0"), KeypadKey.Blank, KeypadKey.Done,
+)
+
+// 5 cột x 5 hàng — 0 giữ nguyên vị trí, "00" thêm bên trái, "," thêm bên phải; Xong vẫn ở góc
+// dưới-phải như basic mode.
+private val EXPANDED_KEYPAD_KEYS = listOf(
+    KeypadKey.AllClear, KeypadKey.Digit("7"), KeypadKey.Digit("8"), KeypadKey.Digit("9"), KeypadKey.Divide,
+    KeypadKey.CalcToggle, KeypadKey.Digit("4"), KeypadKey.Digit("5"), KeypadKey.Digit("6"), KeypadKey.Multiply,
+    KeypadKey.Backspace, KeypadKey.Digit("1"), KeypadKey.Digit("2"), KeypadKey.Digit("3"), KeypadKey.Minus,
+    KeypadKey.Blank, KeypadKey.Digit("00"), KeypadKey.Digit("0"), KeypadKey.ThousandsSeparator, KeypadKey.Plus,
+    KeypadKey.Blank, KeypadKey.Blank, KeypadKey.Blank, KeypadKey.Equals, KeypadKey.Done,
+)
+
+/** Bàn phím số riêng docked ở bottomBar khi ô "Số tiền" đang focus — thay bàn phím hệ thống. Chế độ
+ * basic (4 cột) chỉ có nút cộng; bấm [CalcToggle] mở rộng sang chế độ máy tính (5 cột, thêm AC, trừ,
+ * nhân, chia, bằng). */
+@Composable
+private fun AmountKeypad(
+    isExpanded: Boolean,
+    onToggleExpand: () -> Unit,
+    onDigit: (String) -> Unit,
+    onBackspace: () -> Unit,
+    onOperator: (Char) -> Unit,
+    onEquals: () -> Unit,
+    onAllClear: () -> Unit,
+    onThousandsToggle: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val keys = if (isExpanded) EXPANDED_KEYPAD_KEYS else BASIC_KEYPAD_KEYS
+    val columns = if (isExpanded) 5 else 4
+    Surface(shadowElevation = 8.dp, color = MaterialTheme.colorScheme.surfaceVariant) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(if (isExpanded) 320.dp else 260.dp)
+                .padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            items(keys) { key ->
+                KeypadKeyButton(
+                    key = key,
+                    onDigit = onDigit,
+                    onBackspace = onBackspace,
+                    onOperator = onOperator,
+                    onEquals = onEquals,
+                    onAllClear = onAllClear,
+                    onToggleExpand = onToggleExpand,
+                    onThousandsToggle = onThousandsToggle,
+                    onDone = onDone
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeypadKeyButton(
+    key: KeypadKey,
+    onDigit: (String) -> Unit,
+    onBackspace: () -> Unit,
+    onOperator: (Char) -> Unit,
+    onEquals: () -> Unit,
+    onAllClear: () -> Unit,
+    onToggleExpand: () -> Unit,
+    onThousandsToggle: () -> Unit,
+    onDone: () -> Unit,
+) {
+    when (key) {
+        is KeypadKey.Blank -> Spacer(modifier = Modifier.fillMaxWidth().height(48.dp))
+        is KeypadKey.Digit -> KeypadButtonBox(onClick = { onDigit(key.value) }) {
+            Text(key.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+        }
+        KeypadKey.Backspace -> KeypadButtonBox(onClick = onBackspace) {
+            Icon(Icons.Default.Backspace, contentDescription = "Xoá")
+        }
+        KeypadKey.Plus -> KeypadButtonBox(onClick = { onOperator('+') }) {
+            Text("+", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+        }
+        KeypadKey.Minus -> KeypadButtonBox(onClick = { onOperator('-') }) {
+            Text("−", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+        }
+        KeypadKey.Multiply -> KeypadButtonBox(onClick = { onOperator('*') }) {
+            Text("×", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+        }
+        KeypadKey.Divide -> KeypadButtonBox(onClick = { onOperator('/') }) {
+            Text("÷", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+        }
+        KeypadKey.Equals -> KeypadButtonBox(onClick = onEquals, containerColor = PrimaryOrange) {
+            Text("=", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
+        }
+        KeypadKey.AllClear -> KeypadButtonBox(onClick = onAllClear) {
+            Text("AC", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = ExpenseRed)
+        }
+        KeypadKey.CalcToggle -> KeypadButtonBox(onClick = onToggleExpand) {
+            Icon(Icons.Default.Calculate, contentDescription = "Máy tính", tint = PrimaryOrange)
+        }
+        KeypadKey.ThousandsSeparator -> KeypadButtonBox(onClick = onThousandsToggle) {
+            Text(",", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+        }
+        KeypadKey.Done -> KeypadButtonBox(onClick = onDone, containerColor = PrimaryOrange) {
+            Text("Xong", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Color.White)
+        }
+    }
+}
+
+@Composable
+private fun KeypadButtonBox(
+    onClick: () -> Unit,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(containerColor)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 /**
