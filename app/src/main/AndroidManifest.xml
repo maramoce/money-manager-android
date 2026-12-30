@@ -15,7 +15,7 @@
     <!-- Quyền tính năng riêng của app (camera/wifi/storage/...) — thêm lại khi build tính năng thật,
          không phải phần khung sườn. -->
 
-    <!-- SDK base-application yêu cầu (xem docs/integration/PLAYBOOK_TICH_HOP.md) -->
+    <!-- SDK base-application yêu cầu -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
@@ -48,7 +48,7 @@
                 android:value="true" />
         </service>
 
-        <!-- Docs Phần 2 (theo dõi nợ): lắng nghe thông báo MB Bank để tự khớp nợ + tự tạo giao
+        <!-- Theo dõi nợ: lắng nghe thông báo MB Bank để tự khớp nợ + tự tạo giao
              dịch Thu. exported=true bắt buộc để hệ thống bind được (dù chỉ hệ thống mới gọi tới
              nhờ android:permission ràng buộc BIND_NOTIFICATION_LISTENER_SERVICE, không phải app
              khác gọi được). Sau khi cài app, phải tự cấp quyền thủ công: Cài đặt > Ứng dụng >

@@ -23,6 +23,5 @@
 /firebase_key.json
 /encode-scripts/node_modules
 /node_modules
-# Ignore secret & large design files
+# Ignore secret files
 app/google-services.json
-docs-sample/*.fig

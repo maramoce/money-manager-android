@@ -84,20 +84,19 @@ dependencies {
     // DataStore
     implementation 'androidx.datastore:datastore-preferences:1.1.1'
 
-    // Room — CRUD thật cho giao dịch/tài khoản/danh mục (docs #3, Daily tab)
+    // Room — CRUD thật cho giao dịch/tài khoản/danh mục
     implementation 'androidx.room:room-runtime:2.6.1'
     implementation 'androidx.room:room-ktx:2.6.1'
     ksp 'androidx.room:room-compiler:2.6.1'
 
-    // Drag-to-reorder cho màn "Loại Tài khoản" (docs #12)
+    // Drag-to-reorder cho màn "Loại Tài khoản"
     implementation 'sh.calvin.reorderable:reorderable:2.5.1'
 
     // Coil (+ gif cho hand_click.gif hint ở Language/Permission)
     implementation 'io.coil-kt:coil-compose:2.7.0'
     implementation 'io.coil-kt:coil-gif:2.7.0'
 
-    // Thêm dep tính năng riêng của app (camera/scan/database/...) khi build màn thật, không phải
-    // phần khung sườn — xem docs/integration/PROGUARD_SDK_RECIPES.md khi SDK mới cần rule proguard.
+    // Thêm dep tính năng riêng của app (camera/scan/database/...) khi build màn thật.
 
     // Play In-App Review (thay expo-store-review)
     implementation 'com.google.android.play:review-ktx:2.0.2'
