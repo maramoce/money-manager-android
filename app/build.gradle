@@ -48,6 +48,12 @@ android {
     packagingOptions {
         exclude 'META-INF/atomicfu.kotlin_module'
     }
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def suffix = variant.buildType.name == "release" ? "-release" : ""
+            outputFileName = "MoneyManager-v${defaultConfig.versionName}${suffix}.apk"
+        }
+    }
 }
 
 dependencies {
