@@ -2,18 +2,30 @@
 
 An Android personal finance and expense tracking application built with **Kotlin** and **Jetpack Compose**.
 
-## Features
+## Implemented Features
 
-- **Daily Transactions (`DailyScreen`)**: Record income, expenses, and transfers; view transactions by day, calendar, monthly summary, and notes; search and filter transactions; export reports to Excel (`.xlsx`) using `fastexcel`.
-- **Statistics (`StatsScreen`)**: Visual breakdown of income and expenses with interactive donut charts and period filters.
-- **Accounts (`AccountsScreen`, `AccountDetailScreen`)**: Manage multiple accounts (cash, bank, credit, etc.), inspect per-account balances and charts, and reorder or configure account types.
-- **Bank Notification Parsing (`BankNotificationListenerService`, `BankNotificationParser`)**: Optional notification listener integration to parse incoming bank transaction alerts.
-- **Settings & Utilities (`MoreScreen`)**:
-  - Category management (`CategoryListScreen`, `CategoryFormScreen`)
-  - Backup & restore (`BackupRestoreScreen`)
-  - Passcode lock (`PasscodeScreen`)
-  - General settings, localization (`LocaleHelper`), web/PC sync, and help center
-  - Play In-App Review & In-App Update integration
+- **Daily Transactions (`DailyScreen`, `DailyViewModel`, `AddEditTransactionScreen`)**:
+  - Create, edit, and delete income, expense, and transfer transactions persisted in Room (`MoneyRepository`).
+  - Sub-tabs for `Daily`, `Day`, `Monthly`, `Summary`, and `Note` views, plus search and multi-criteria filtering.
+  - Debt tracking linked to transactions (`unpaidDebtsByTransactionId`).
+  - Export transactions to `.xlsx` using `ExcelExporter` (`org.dhatim:fastexcel`) and `FileProvider`.
+- **Statistics (`StatsScreen`, `StatsViewModel`)**: Income and expense breakdown backed by Room transactions and categories.
+- **Accounts & Account Types (`AccountsScreen`, `AccountsViewModel`, `AccountDetailScreen`, `AccountTypesViewModel`)**:
+  - Add, soft-delete, and restore accounts; inspect per-account transaction charts.
+  - Create, edit, toggle, and drag-to-reorder custom account types.
+- **General Settings & Passcode Lock (`GeneralSettingsViewModel`, `PasscodeViewModel`, `SettingsRepository`)**:
+  - Preferences persisted in DataStore (currency format, monthly cycle start, week start, color theme, start screen, input order, swipe gestures, etc.) and per-app locale support (`LocaleHelper`).
+  - Passcode lock verification and saving via DataStore.
+- **MB Bank Notification Listener (`BankNotificationListenerService`, `BankNotificationParser`)**:
+  - Registered in `AndroidManifest.xml` (`BIND_NOTIFICATION_LISTENER_SERVICE`) to parse MB Bank notifications (`BankNotificationParser.MB_BANK_PACKAGE`) and match incoming transfers via `MoneyRepository.matchIncomingTransfer`.
+  - Requires manually granting Notification Access in Android Settings (`Settings > Apps > Special app access > Notification access`).
+
+## UI / Partial / In-Progress Features
+
+- **Backup & Restore (`BackupRestoreScreen`, `BackupRestoreViewModel`)**: Only **Reset All Data** (`resetAllData`) is wired to `MoneyRepository`; Google Drive and import/export rows are not yet connected to backend/storage logic.
+- **PC / Web Sync (`WebSyncScreen`)**: UI prototype only (toggles local `started` state; no local HTTP server implemented).
+- **Referral & Rewards (`ReferralScreen`)**: Local UI state only (hardcoded referral code and in-memory points).
+- **Account Config (`AccountConfigScreen`)**: Account types and deleted accounts/types are wired; the "transfer as expense" switch and "account settings" row are UI-only.
 
 ## Tech Stack
 
